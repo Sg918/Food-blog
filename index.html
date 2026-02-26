@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flavours of India | Traditional Food Blog</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+
+/* ================= GLOBAL STYLING ================= */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+body{
+    background: linear-gradient(-45deg,#ff9a9e,#fad0c4,#fbc2eb,#a18cd1);
+    background-size:400% 400%;
+    animation: gradientBG 15s ease infinite;
+    transition:0.5s;
+    color:#333;
+}
+
+@keyframes gradientBG{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.dark{
+    background:#111 !important;
+    color:#fff;
+}
+
+/* ================= HEADER ================= */
+header{
+    text-align:center;
+    padding:40px 20px;
+    animation: fadeDown 1.5s ease;
+}
+
+@keyframes fadeDown{
+    from{opacity:0; transform:translateY(-50px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+header h1{
+    font-size:3rem;
+    font-weight:800;
+}
+
+header p{
+    margin-top:10px;
+    font-size:1.1rem;
+}
+
+/* ================= SEARCH BAR ================= */
+.search-box{
+    text-align:center;
+    margin:20px;
+}
+
+.search-box input{
+    padding:10px 20px;
+    width:300px;
+    border-radius:30px;
+    border:none;
+    outline:none;
+    font-size:16px;
+}
+
+/* ================= TOGGLE BUTTON ================= */
+.toggle-btn{
+    position:fixed;
+    top:20px;
+    right:20px;
+    padding:10px 15px;
+    border:none;
+    border-radius:20px;
+    background:#000;
+    color:#fff;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.toggle-btn:hover{
+    transform:scale(1.1);
+}
+
+/* ================= FOOD GRID ================= */
+.container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    padding:40px;
+}
+
+/* ================= CARD ================= */
+.card{
+    background:#fff;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 10px 20px rgba(0,0,0,0.2);
+    transition:0.5s;
+    opacity:0;
+    transform:translateY(50px);
+}
+
+.dark .card{
+    background:#222;
+}
+
+.card.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.card:hover{
+    transform:scale(1.05);
+}
+
+.card img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+}
+
+.card-content{
+    padding:15px;
+}
+
+.card-content h3{
+    margin-bottom:10px;
+}
+
+/* ================= FOOTER ================= */
+footer{
+    text-align:center;
+    padding:20px;
+    background:#000;
+    color:#fff;
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:600px){
+    header h1{
+        font-size:2rem;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<button class="toggle-btn" onclick="toggleMode()">Dark Mode</button>
+
+<header>
+    <h1>🍛 Flavours of India</h1>
+    <p>Discover Traditional Foods from Every Indian State</p>
+</header>
+
+<div class="search-box">
+    <input type="text" id="search" placeholder="Search by state..." onkeyup="searchFood()">
+</div>
+
+<div class="container" id="foodContainer">
+
+<!-- STATES FOOD CARDS -->
+
+<script>
+
+const foods = [
+{state:"Andhra Pradesh", food:"Hyderabadi Biryani", img:"https://source.unsplash.com/400x300/?biryani"},
+{state:"Arunachal Pradesh", food:"Thukpa", img:"https://source.unsplash.com/400x300/?thukpa"},
+{state:"Assam", food:"Assam Laksa", img:"https://source.unsplash.com/400x300/?assamese-food"},
+{state:"Bihar", food:"Litti Chokha", img:"https://source.unsplash.com/400x300/?litti"},
+{state:"Chhattisgarh", food:"Chila", img:"https://source.unsplash.com/400x300/?chila"},
+{state:"Goa", food:"Goan Fish Curry", img:"https://source.unsplash.com/400x300/?fish-curry"},
+{state:"Gujarat", food:"Dhokla", img:"https://source.unsplash.com/400x300/?dhokla"},
+{state:"Haryana", food:"Bajra Khichdi", img:"https://source.unsplash.com/400x300/?khichdi"},
+{state:"Himachal Pradesh", food:"Dham", img:"https://source.unsplash.com/400x300/?himachali-food"},
+{state:"Jharkhand", food:"Thekua", img:"https://source.unsplash.com/400x300/?thekua"},
+{state:"Karnataka", food:"Mysore Pak", img:"https://source.unsplash.com/400x300/?mysore-pak"},
+{state:"Kerala", food:"Appam with Stew", img:"https://source.unsplash.com/400x300/?appam"},
+{state:"Madhya Pradesh", food:"Poha Jalebi", img:"https://source.unsplash.com/400x300/?poha"},
+{state:"Maharashtra", food:"Vada Pav", img:"https://source.unsplash.com/400x300/?vada-pav"},
+{state:"Manipur", food:"Eromba", img:"https://source.unsplash.com/400x300/?manipur-food"},
+{state:"Meghalaya", food:"Jadoh", img:"https://source.unsplash.com/400x300/?jadoh"},
+{state:"Mizoram", food:"Bamboo Shoot Dish", img:"https://source.unsplash.com/400x300/?bamboo-shoot"},
+{state:"Nagaland", food:"Smoked Pork", img:"https://source.unsplash.com/400x300/?smoked-pork"},
+{state:"Odisha", food:"Rasgulla", img:"https://source.unsplash.com/400x300/?rasgulla"},
+{state:"Punjab", food:"Makki di Roti & Sarson da Saag", img:"https://source.unsplash.com/400x300/?sarson-da-saag"},
+{state:"Rajasthan", food:"Dal Baati Churma", img:"https://source.unsplash.com/400x300/?dal-baati"},
+{state:"Sikkim", food:"Momos", img:"https://source.unsplash.com/400x300/?momos"},
+{state:"Tamil Nadu", food:"Dosa", img:"https://source.unsplash.com/400x300/?dosa"},
+{state:"Telangana", food:"Hyderabadi Haleem", img:"https://source.unsplash.com/400x300/?haleem"},
+{state:"Tripura", food:"Mui Borok", img:"https://source.unsplash.com/400x300/?tripura-food"},
+{state:"Uttar Pradesh", food:"Tunday Kebab", img:"https://source.unsplash.com/400x300/?kebab"},
+{state:"Uttarakhand", food:"Kafuli", img:"https://source.unsplash.com/400x300/?kafuli"},
+{state:"West Bengal", food:"Machher Jhol", img:"https://source.unsplash.com/400x300/?fish-curry-indian"}
+];
+
+const container = document.getElementById("foodContainer");
+
+foods.forEach(item=>{
+    container.innerHTML += `
+    <div class="card">
+        <img src="${item.img}" alt="${item.food}">
+        <div class="card-content">
+            <h3>${item.state}</h3>
+            <p><b>Famous Dish:</b> ${item.food}</p>
+        </div>
+    </div>
+    `;
+});
+
+/* ================= SEARCH FUNCTION ================= */
+function searchFood(){
+    const input = document.getElementById("search").value.toLowerCase();
+    const cards = document.querySelectorAll(".card");
+    cards.forEach(card=>{
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(input) ? "block" : "none";
+    });
+}
+
+/* ================= DARK MODE ================= */
+function toggleMode(){
+    document.body.classList.toggle("dark");
+}
+
+/* ================= SCROLL ANIMATION ================= */
+window.addEventListener("scroll", ()=>{
+    const cards = document.querySelectorAll(".card");
+    const trigger = window.innerHeight * 0.85;
+    cards.forEach(card=>{
+        const top = card.getBoundingClientRect().top;
+        if(top < trigger){
+            card.classList.add("show");
+        }
+    });
+});
+
+</script>
+
+</div>
+
+<footer>
+    © 2026 Flavours of India | Created by Pride International School Student 🇮🇳
+</footer>
+
+</body>
+</html>
